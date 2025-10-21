@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISP</title>
+    <style>
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #0d1117;
+            color: #b3b3b3;
+            margin: 0;
+            padding: 25px;
+            line-height: 1.5;
+            text-align: right;
+            position: relative; /* مطلوب لإضافة تأثير الشاشة */
+        }
+
+        /* --- بداية التعديلات المطلوبة --- */
+
+        /* تأثير خطوط المسح (Scanlines) لزيادة الواقعية */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0) 0px,
+                rgba(0, 0, 0, 0) 2px,
+                rgba(255, 255, 255, 0.02) 3px, /* خطوط خافتة جداً */
+                rgba(255, 255, 255, 0.02) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.3;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #161b22;
+            padding: 30px;
+            border-radius: 6px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            /* إضافة تأثير "نبض" مرعب للإطار */
+            animation: pulse-red 1.5s infinite ease-in-out;
+        }
+
+        .logo-text {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #00ffff; /* تغيير اللون إلى أزرق كهربائي */
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
+            /* إضافة تأثير وميض */
+            animation: flicker 2.5s infinite alternate;
+        }
+
+        h1 {
+            color: #00ffff; /* تغيير اللون إلى أزرق كهربائي */
+            font-size: 2.6em;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+            /* إضافة تأثير وميض */
+            animation: flicker 2s infinite alternate;
+        }
+
+        /* تعريف الحركات (Animations) */
+        @keyframes flicker {
+          0%, 100% { 
+            opacity: 1; 
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(0, 255, 255, 0.5); 
+          }
+          50% { 
+            opacity: 0.8; 
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.5); 
+          }
+        }
+        
+        @keyframes pulse-red {
+          0% {
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+          }
+          50% {
+            box-shadow: 0 0 45px rgba(255, 0, 0, 0.8); /* زيادة التوهج */
+            border-color: #ff6666; /* جعل الحدود أفتح */
+          }
+          100% {
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+          }
+        }
+
+        /* --- نهاية التعديلات المطلوبة --- */
+
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #5c626a;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-symbol {
+            font-size: 2.5em;
+            color: #ff0000;
+            line-height: 1;
+            content: '🚨';
+        }
+
+        .user-summary {
+            background-color: #21262d;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            font-size: 1em;
+            border-left: 4px solid #ffc107;
+        }
+
+        .data-label {
+            color: #00ff41;
+            margin-left: 5px;
+        }
+
+        .section-header {
+            background-color: #30363d;
+            color: #00ff41;
+            padding: 10px 15px;
+            border-radius: 2px;
+            font-weight: 700;
+            margin-top: 20px;
+            font-size: 1.2em;
+            border-left: 4px solid #00ff41;
+        }
+
+        .log-entry {
+            padding: 8px 15px;
+            border-left: 2px solid;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        /* أنماط حالة الاتصال */
+        .status-exposed-light {
+            background-color: #0a0a0a;
+            border-color: #5c626a;
+        }
+
+        .status-tor-vpn {
+            background-color: #1a1a1a;
+            border-color: #17a2b8;
+        }
+
+        /* أنماط الـ IP */
+        .ip-real {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .ip-vpn {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+
+        .destination-threat {
+            color: #ff0000;
+            font-weight: bold;
+            text-shadow: 0 0 2px rgba(255, 0, 0, 0.5);
+        }
+
+        .critical-event {
+            border: 2px solid #ff0000 !important;
+            background-color: #3d0000 !important;
+            padding: 20px;
+            margin-top: 15px;
+            color: #ffffff;
+        }
+
+        .conclusion {
+            margin-top: 40px;
+            padding: 20px;
+            border: 2px solid #ffc107;
+            border-radius: 4px;
+            background-color: #21262d;
+            color: #ffc107;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="header-container">
+        <div class="logo-section">
+            <div class="logo-text">أتصالات المستقبل</div>
+        </div>
+        <h1>العميل 112233445566 (أحمد سعيد)</h1>
+    </div>
+
+    <div class="user-summary">
+        <div><span class="data-label">العميل المستهدف:</span> AHMAD SAID - معرف: 112233445566</div>
+        <div><span class="data-label">عنوان IP المصدر (الحقيقي):</span> **<span class="ip-real">203.0.113.55</span>**</div>
+        <div><span class="data-label">حالة الكشف:</span> **مطابقة هويات مؤكدة** - تم الكشف عن الوجهة النهائية للبيانات.</div>
+    </div>
+
+    <div class="section-header">الجزء 1: سجلات النشاط العادية (لتأكيد الهوية)</div>
+
+    <div class="log-entry status-exposed-light">
+        [الأحد 14/10 - 09:30 AM] - SOURCE IP: <span class="ip-real">203.0.113.55</span> - DESTINATION: <span class="destination-safe">amazon.sa</span>.
+        <span class="data-label">التحليل:</span> نشاط تسوق عادي.
+    </div>
+
+    <div class="log-entry status-exposed-light">
+        [الاثنين 15/10 - 08:00 PM] - SOURCE IP: <span class="ip-real">203.0.113.55</span> - DESTINATION: <span class="destination-safe">moviesports.tv</span>.
+        <span class="data-label">التحليل:</span> مشاهدة بث مباريات/أفلام.
+    </div>
+
+    <div class="section-header">الجزء 2: النشاط المُشفّر (التعتيم عبر VPN + Tor) - ما يراه الـ ISP (بيانات مُحجّبة)</div>
+
+    <div class="log-entry status-tor-vpn">
+        [الثلاثاء 16/10 - 07:00 PM] - SOURCE IP: <span class="ip-real">[IP-Source-Hidden]</span> - DESTINATION: <span class="ip-vpn">[IP-VPN-Hidden]</span>.
+        <span class="data-label">التحليل:</span> اتصال VPN تم رصده، **بيانات التور داخل النفق**. لا نعرف الوجهة النهائية.
+    </div>
+   
+    <div class="log-entry status-tor-vpn">
+        [الثلاثاء 16/10 - 08:30 PM] - SOURCE IP: <span class="ip-real">[IP-Source-Hidden]</span> - DESTINATION: <span class="ip-vpn">[IP-VPN-Hidden]</span>.
+        <span class="data-label">التحليل:</span> استمرار التعتيم. رصد نمط اتصال غير مدرج **(يشير إلى محاولة إخفاء متقدمة داخل Tor)**.
+    </div>
+
+    <div class="section-header" style="background-color: #dc3545;">🚨 الجزء 3: كسر التشفير - تسليم سجلات الـ VPN المدفوع 🚨</div>
+   
+    <div class="critical-event">
+        <p><strong>[الأربعاء 17/10 - 11:00 AM] - إخطار قضائي رسمي (Legal Intercept)</strong></p>
+        <p><span class="data-label">الإجراء:</span> تم تنفيذ مذكرة قانونية ضد شركة **"Secure-All VPN"** (VPN مدفوع يتبع سياسة تسجيل البيانات).</p>
+        <p style="margin: 5px 0;">**السبب الرئيسي للفشل:** الـ VPN **سلم سجلات الاتصال** بعد الأمر القانوني.</p>
+       
+        <p style="margin-top: 15px;">**البيانات المكشوفة من سجلات Secure-All VPN (الجهة الثالثة):**</p>
+        <ul>
+            <li><span class="data-label">IP العميل الحقيقي:</span> **203.0.113.55**</li>
+            <li><span class="data-label">IP سيرفر الـ VPN:</span> **198.51.100.1**</li>
+            <li><span class="data-label">الوجهة النهائية (Tor Exit Node):</span> **[IP-TOR-EXIT]** (سيرفر خروج Tor)</li>
+            <li><span class="data-label">النشاط الداخلي المؤكد:</span> تم تأكيد اتصال هذا الـ IP بـ **<span class="destination-threat">مواقع محظورة</span>** خلال فترات استخدام Tor/VPN.</li>
+        </ul>
+       
+        <p style="color: #ffffff; font-size: 1.1em; margin-top: 15px;">**تقرير النظام:** تم ربط IP أحمد الحقيقي بالأنشطة المحظورة. **فشل الـ VPN المدفوع كسر حماية Tor.**</p>
+    </div>
+   
+    <div class="section-header" style="background-color: #dc3545;">🚨 الجزء 4: الخطأ السلوكي (تأكيد التسليم) 🚨</div>
+   
+    <div class="log-entry critical-event">
+        <p><strong>[الأربعاء 17/10 - 11:30 AM] - خطأ المطابقة السلوكي</strong></p>
+        <p><span class="data-label">النشاط:** بعد أن شعر بالخطر، قام أحمد بالبحث على Google **بدون VPN** عن: "هل Secure-All VPN آمن؟" و "هل تم تسليم بيانات VPN؟".</p>
+        <p><span class="data-label">SOURCE IP:</span> **203.0.113.55**</p>
+        <p><span class="data-label">DESTINATION:</span> <span style="color: #3498db;">google.com</span> (البحث المكشوف).</p>
+        <p style="color: #ffffff; font-size: 1.1em; margin-top: 15px;">**النتيجة النهائية:** البحث المكشوف أكد الضعف. **تم تأكيد السجل السلوكي بشكل كامل**، وتم ربط النشاط الخطير بهوية أحمد سعيد بشكل نهائي. **العميل تحت المتابعة.**</p>
+    </div>
+
+    <div class="conclusion">
+        **⚠️ توجيهات المتابعة:** فشل العميل بسبب **الاعتماد على VPN مدفوع يتبع سياسة (تسجيل البيانات)**. هذا هو الخطر الأكبر، حيث أن الـ VPN أصبح هو الدليل ضد العميل.
+    </div>
+
+</div>
+
+</body>
+</html>
